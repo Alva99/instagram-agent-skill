@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """
-hookscore.py - score the first line of a Reel on the five things strong hooks
-have in common, and rank a batch of them against each other.
+hookscore.py - califica la primera línea de un Reel en las cinco cosas que
+tienen en común los ganchos fuertes, y ordena un lote de ganchos entre sí.
+Funciona en español y en inglés: las listas de palabras incluyen ambos.
+
+(Las notas de abajo son las del autor original, sobre su prueba en inglés.
+Con ganchos en español no se ha repetido la medición: úsalo para descartar
+ganchos flojos, no para predecir cuál va a funcionar.)
 
 What this is:  five local heuristics, computed on your machine from the text
 alone. They measure properties that hooks which hold attention tend to share -
@@ -24,8 +29,8 @@ Instagram shows it to. Trust the retention graph over this script.
 Each check returns 0 to 100. Higher is better.
 
 Usage
-  python3 hookscore.py hooks.txt              # one hook per line, ranked
-  python3 hookscore.py --hook "I lost $18,000 on one missing contract."
+  python3 hookscore.py ganchos.txt             # un gancho por línea, ordenados
+  python3 hookscore.py --hook "Perdimos $18,000 por no firmar un contrato."
   pbpaste | python3 hookscore.py -
   python3 hookscore.py hooks.txt --json
 """
@@ -36,14 +41,16 @@ import re
 import statistics
 import sys
 
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+WORD_RE = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9$%'’-]+")
 NUMBER_RE = re.compile(
     r"\$\s?\d[\d,]*(?:\.\d+)?"                       # money, whole
     r"|\b\d[\d,]*(?:\.\d+)?\s?"                      # a figure, with or
     r"(?:%|k\b|x\b|hrs?\b|hours?\b|mins?\b|minutes?\b"  # without a unit
-    r"|days?\b|weeks?\b|months?\b|years?\b)?",
+    r"|days?\b|weeks?\b|months?\b|years?\b"
+    r"|horas?\b|minutos?\b|d[ií]as?\b|semanas?\b|meses\b|mes\b|a[ñn]os?\b"
+    r"|pesos\b|piezas\b|mil\b)?",
     re.IGNORECASE)
-PROPER_RE = re.compile(r"(?<!^)\b[A-Z][a-z]{2,}\b")
+PROPER_RE = re.compile(r"(?<!^)(?<![¿¡])\b[A-ZÁÉÍÓÚÑ][a-záéíóúüñ]{2,}\b")
 HASHTAG_RE = re.compile(r"(?:^|\s)#\w+")
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿]")
 
@@ -56,10 +63,18 @@ SPOKEN_NUMBERS = {
     "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty",
     "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
     "billion", "dozen", "half", "twice", "triple",
+    # español
+    "cero", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+    "diez", "once", "doce", "quince", "veinte", "treinta", "cuarenta", "cincuenta",
+    "sesenta", "setenta", "ochenta", "noventa", "cien", "cientos", "quinientos",
+    "mil", "millón", "millones", "docena", "mitad", "doble", "triple",
 }
 MONEY_WORDS = {
     "dollars", "dollar", "bucks", "grand", "percent", "cents",
     "millionaire", "billionaire", "revenue", "profit", "salary", "rent",
+    # español
+    "pesos", "peso", "varos", "lana", "dólares", "dolares", "por ciento",
+    "millonario", "ventas", "ganancia", "ganancias", "sueldo", "renta", "precio",
 }
 
 # Words that put something on the line. A hook with none of these is a
@@ -76,6 +91,17 @@ STAKES = {
     "before", "until", "instead", "but", "except", "unless", "problem",
     "risk", "danger", "warning", "regret", "wish", "should", "shouldn't",
     "still", "already", "only", "without", "versus", "vs", "actually",
+    # español
+    "deja", "dejes", "nunca", "jamás", "mal", "error", "errores", "perdí",
+    "perdimos", "perder", "pierdes", "cuesta", "costó", "cuestan", "quiebra",
+    "fracasó", "fracaso", "nadie", "no", "ni", "renuncié", "despedido", "borré",
+    "borra", "reemplazó", "reemplaza", "gratis", "pagué", "pagamos", "cobré",
+    "cobran", "ahorré", "ahorras", "ahorro", "primero", "primera", "prohibido",
+    "ilegal", "peor", "odio", "desperdicio", "tiraste", "estafa", "mentira",
+    "verdad", "secreto", "oculto", "robaron", "antes", "hasta", "en vez",
+    "pero", "excepto", "salvo", "problema", "riesgo", "peligro", "cuidado",
+    "ojo", "arrepiento", "debiste", "deberías", "todavía", "ya", "solo", "sólo",
+    "sin", "contra", "realmente", "urgente", "último", "última",
 }
 
 # Openers that spend the first second saying nothing.
@@ -86,6 +112,12 @@ WEAK_OPENERS = [
     "have you", "did you", "do you", "are you", "in this", "in today",
     "the thing", "a lot", "there is", "there are", "this is", "it is",
     "as a", "when it", "if you've", "you know",
+    # español
+    "hola", "buenas", "bueno", "pues", "entonces", "oye", "mira", "miren",
+    "chicos", "chicas", "amigos", "bienvenidos", "hoy", "básicamente",
+    "sinceramente", "este", "eh", "quería", "quiero", "les", "vamos",
+    "en este", "en el", "el día", "la verdad", "una de", "hay", "esto es",
+    "es que", "como sabes", "como saben", "alguna vez", "sabías",
 ]
 
 # Imperatives that earn the front position.
@@ -93,19 +125,31 @@ IMPERATIVES = {
     "stop", "steal", "copy", "delete", "try", "watch", "read", "save",
     "use", "build", "make", "write", "send", "take", "start", "quit",
     "never", "always", "don't", "dont", "do", "put", "run", "check",
+    # español
+    "deja", "roba", "copia", "borra", "prueba", "mira", "lee", "guarda", "usa",
+    "haz", "escribe", "manda", "toma", "empieza", "nunca", "siempre", "no",
+    "pon", "revisa", "pide", "cotiza", "olvida", "cambia", "evita", "róbate",
+    "róbense", "checa", "aprende", "mándanos", "escríbenos",
 }
 
 DEALBREAKERS = [
+    (re.compile(r"(?i)^\s*(?:deja de hacer scroll|no hagas scroll|no pases de largo)"),
+     "Abre con \"deja de hacer scroll\". Pedir atención demuestra que no te la has ganado."),
+    (re.compile(r"(?i)\b(?:en (?:este|el) (?:video|reel)(?: de hoy)?|te voy a (?:enseñar|mostrar)|"
+                r"hoy te (?:enseño|muestro|traigo))\b"),
+     "Preámbulo de video. Bórralo y abre con el resultado."),
+    (re.compile(r"(?i)^\s*(?:hola|qué tal|que tal|buenas|bienvenid[oa]s)\b"),
+     "Saludo. Nadie entró al feed para que lo saludaran."),
     (re.compile(r"(?i)^\s*(?:stop scrolling|don'?t scroll)"),
-     "Opens with \"stop scrolling\". Asking for attention proves you have not earned it."),
+     "Abre con \"stop scrolling\". Pedir atención demuestra que no te la has ganado."),
     (re.compile(r"(?i)\b(?:in (?:this|today'?s) (?:video|reel)|i'?m going to show you|i'?ll show you how)\b"),
-     "Video preamble. Delete it and open on the payoff."),
+     "Preámbulo de video. Bórralo y abre con el resultado."),
     (re.compile(r"(?i)^\s*(?:hey |hi |what'?s up |welcome )"),
-     "Greeting. Nobody came to the feed to be greeted."),
+     "Saludo. Nadie entró al feed para que lo saludaran."),
     (HASHTAG_RE,
-     "Hashtag in the hook. Hashtags belong at the bottom of the caption, if anywhere."),
+     "Hashtag en el gancho. Los hashtags van al final del caption, si acaso."),
     (EMOJI_RE,
-     "Emoji in the hook. On-screen text at hook size has room for words or for an emoji, not both."),
+     "Emoji en el gancho. El texto en pantalla a tamaño de gancho tiene espacio para palabras o para un emoji, no para ambos."),
 ]
 
 
@@ -132,7 +176,7 @@ def check_length(text):
         score = clamp(100 - (n - 12) * 11)
     if chars > 60:                       # two lines of big on-screen text
         score -= 12
-    return clamp(score), f"{n} words, {chars} chars, ~{secs:.1f}s spoken (want 5-12 words)"
+    return clamp(score), f"{n} palabras, {chars} caracteres, ~{secs:.1f}s dicho en voz alta (ideal 5-12 palabras)"
 
 
 def check_specificity(text):
@@ -144,8 +188,8 @@ def check_specificity(text):
     hits = len(nums) + len(propers) + len(spoken)
     score = 15.0 if hits == 0 else clamp(45 + hits * 30)
     found = ", ".join(nums[:2] + sorted(propers)[:2] + spoken[:2])
-    return score, (f"{hits} concrete marker(s)" + (f": {found}" if found else
-                   " - no number, no name, nothing checkable"))
+    return score, (f"{hits} marca(s) concreta(s)" + (f": {found}" if found else
+                   ": sin número, sin nombre, nada verificable"))
 
 
 def check_stakes(text):
@@ -154,11 +198,11 @@ def check_stakes(text):
     hits = [x for x in w if x in STAKES]
     markers = sorted(set(hits))
     if re.search(r"\$\s?\d", text):
-        markers.append("a price")
+        markers.append("un precio")
     n = len(markers)
     score = {0: 20.0, 1: 70.0}.get(n, 100.0)
-    detail = f"{n} tension marker(s)" + (f": {', '.join(markers[:4])}" if markers else
-                                         " - nothing is at stake in this line")
+    detail = f"{n} marca(s) de tensión" + (f": {', '.join(markers[:4])}" if markers else
+                                           ": en esta línea no hay nada en juego")
     return clamp(score), detail
 
 
@@ -166,7 +210,7 @@ def check_frontload(text):
     """The interesting word cannot be in position nine."""
     w = words(text)
     if not w:
-        return 0.0, "empty"
+        return 0.0, "vacío"
     low = [x.lower().strip("'’") for x in w]
     opener = " ".join(low[:2])
     penalty = 0
@@ -183,17 +227,17 @@ def check_frontload(text):
             break
     if payload is None:
         base = 30.0
-        where = "no payload word anywhere in the line"
+        where = "ninguna palabra con carga en toda la línea"
     elif payload <= 3:
         base = 100.0
-        where = f"payload at word {payload + 1}"
+        where = f"carga en la palabra {payload + 1}"
     elif payload <= 6:
         base = 70.0
-        where = f"payload at word {payload + 1}, could move forward"
+        where = f"carga en la palabra {payload + 1}, podría ir antes"
     else:
         base = 40.0
-        where = f"payload at word {payload + 1}, too late"
-    detail = where + (f"; weak opener \"{hit_opener}\"" if hit_opener else "")
+        where = f"carga en la palabra {payload + 1}, demasiado tarde"
+    detail = where + (f"; apertura floja \"{hit_opener}\"" if hit_opener else "")
     return clamp(base - penalty), detail
 
 
@@ -201,25 +245,27 @@ def check_address(text):
     """Aimed at one viewer, or floating in the air."""
     low = text.lower()
     w = [x.lower().strip("'’") for x in words(text)]
-    if re.search(r"\b(you|your|you're|youre|yourself)\b", low):
-        return 100.0, "speaks to the viewer"
+    if re.search(r"\b(you|your|you're|youre|yourself|tú|tu|tus|te|ti|usted|ustedes|"
+                 r"contigo|vos)\b", low):
+        return 100.0, "le habla a quien mira"
     if w and w[0] in IMPERATIVES:
-        return 90.0, f"imperative opener (\"{w[0]}\")"
-    if re.search(r"\b(i|my|me|we|our)\b", low):
-        return 70.0, "first person, no viewer named"
-    return 35.0, "third person, nobody in the room"
+        return 90.0, f"abre en imperativo (\"{w[0]}\")"
+    if re.search(r"\b(i|my|me|we|our|yo|mi|mis|nosotros|nos|nuestro|nuestra|nuestros|"
+                 r"nuestras)\b", low) or re.search(r"\b\w{3,}(?:amos|emos|imos|é|í)\b", low):
+        return 70.0, "primera persona, sin nombrar a quien mira"
+    return 35.0, "tercera persona, no hay nadie en el cuarto"
 
 
-CHECKS = ["LENGTH", "SPECIFICITY", "STAKES", "FRONTLOAD", "ADDRESS"]
+CHECKS = ["LARGO", "CONCRECIÓN", "TENSIÓN", "AL FRENTE", "A QUIÉN"]
 
 
 def run(text):
     results = {
-        "LENGTH": check_length(text),
-        "SPECIFICITY": check_specificity(text),
-        "STAKES": check_stakes(text),
-        "FRONTLOAD": check_frontload(text),
-        "ADDRESS": check_address(text),
+        "LARGO": check_length(text),
+        "CONCRECIÓN": check_specificity(text),
+        "TENSIÓN": check_stakes(text),
+        "AL FRENTE": check_frontload(text),
+        "A QUIÉN": check_address(text),
     }
     flags = [msg for pattern, msg in DEALBREAKERS if pattern.search(text)]
     scores = [results[c][0] for c in CHECKS]
@@ -227,8 +273,8 @@ def run(text):
     # property is enough for the thumb to keep moving.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4 - len(flags) * 15
     overall = clamp(overall)
-    verdict = "STRONG" if overall >= 70 and min(scores) >= 55 and not flags else (
-        "OK" if overall >= 50 else "WEAK")
+    verdict = "FUERTE" if overall >= 70 and min(scores) >= 55 and not flags else (
+        "OK" if overall >= 50 else "FLOJO")
     return results, overall, verdict, flags
 
 
@@ -238,7 +284,7 @@ def bar(score, width=24):
 
 
 def render_one(text, results, overall, verdict, flags, out=sys.stdout):
-    print("\nHOOK SCORE", file=out)
+    print("\nPUNTAJE DEL GANCHO", file=out)
     print("=" * 62, file=out)
     print(f"  \"{text.strip()}\"\n", file=out)
     for name in CHECKS:
@@ -246,32 +292,32 @@ def render_one(text, results, overall, verdict, flags, out=sys.stdout):
         print(f"  {name:<13} {bar(score)} {score:5.1f}", file=out)
         print(f"  {'':<13} {detail}", file=out)
     print("-" * 62, file=out)
-    print(f"  {'HOOK SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
+    print(f"  {'GANCHO':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
     for f in flags:
-        print(f"\n  DEALBREAKER  {f}", file=out)
-    if verdict != "STRONG":
+        print(f"\n  DESCALIFICA  {f}", file=out)
+    if verdict != "FUERTE":
         weakest = min(CHECKS, key=lambda c: results[c][0])
-        print(f"\n  Weakest property: {weakest}. Fix that one and re-run.", file=out)
+        print(f"\n  Propiedad más débil: {weakest}. Corrígela y vuelve a correrlo.", file=out)
     print("", file=out)
 
 
 def render_table(rows, out=sys.stdout):
-    print("\nHOOK RANKING\n" + "=" * 78, file=out)
+    print("\nRANKING DE GANCHOS\n" + "=" * 78, file=out)
     for i, r in enumerate(rows, 1):
         mark = "->" if i == 1 else "  "
         hook = r["hook"] if len(r["hook"]) <= 62 else r["hook"][:59] + "..."
         print(f"{mark} {r['score']:5.1f} {r['verdict']:<7} {hook}", file=out)
-        print(f"        weakest: {r['weakest']} ({r['checks'][r['weakest']]['score']:.0f})", file=out)
+        print(f"        más débil: {r['weakest']} ({r['checks'][r['weakest']]['score']:.0f})", file=out)
         for f in r["flags"]:
-            print(f"        dealbreaker: {f}", file=out)
-    print("\nShoot the top one. If the top one is under 50, none of these are the hook.\n",
+            print(f"        descalifica: {f}", file=out)
+    print("\nGraba el primero. Si el primero está debajo de 50, ninguno de estos es el gancho.\n",
           file=out)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Score a Reel hook on five properties.")
-    ap.add_argument("input", nargs="?", default="-", help="file with one hook per line, or -")
-    ap.add_argument("--hook", help="score a single hook given on the command line")
+    ap = argparse.ArgumentParser(description="Califica el gancho de un Reel en cinco propiedades.")
+    ap.add_argument("input", nargs="?", default="-", help="archivo con un gancho por línea, o -")
+    ap.add_argument("--hook", help="califica un solo gancho escrito en la línea de comandos")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -281,7 +327,7 @@ def main():
         raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
         lines = [l.strip() for l in raw.splitlines() if l.strip()]
     if not lines:
-        print("nothing to score", file=sys.stderr)
+        print("no hay nada que calificar", file=sys.stderr)
         sys.exit(2)
 
     payload = []

@@ -1,67 +1,79 @@
 # voice.md
 
-Copy this to `~/.claude/instagram/voice.md` and fill it in. Every skill in the
-pack reads it. Ten minutes here is the difference between scripts you shoot and
-scripts you rewrite.
+Copia esto a `~/.claude/instagram/voice.md` y llénalo. Todas las skills del
+paquete lo leen. Diez minutos aquí son la diferencia entre guiones que grabas
+y guiones que reescribes.
 
-If you would rather not fill it in by hand, send Claude three of your own reels
-or captions and say "write my voice.md from these". That works better than
-guessing at the answers.
+Si prefieres no llenarlo a mano, mándale a Claude tres de tus reels o
+captions y dile "escribe mi voice.md con esto". Funciona mejor que adivinar
+las respuestas.
 
-This file matters more on Instagram than anywhere else, because you have to say
-the words out loud. A line you would never say is not a draft, it is a retake.
+Este archivo importa más en Instagram que en cualquier otro lado, porque las
+palabras las tienes que decir en voz alta. Una línea que nunca dirías no es
+un borrador, es una toma repetida.
+
+Sirve igual para una persona que para un negocio. Si es la cuenta de un
+negocio, contesta como el negocio ("nosotros") y anota quién sale a cuadro.
+
+(La plantilla original en inglés está en `voice.en.md`.)
 
 ---
 
-## Who I am
+## Quién soy
 
-- **Name:**
-- **Handle:**
-- **What I do, in one sentence:**
-- **Who I am talking to:** (be specific: "photographers charging under $2,000",
-  not "creatives")
-- **What I sell:**
+- **Nombre (persona o negocio):**
+- **Usuario de Instagram:**
+- **Qué hago, en una oración:**
+- **A quién le hablo:** (sé concreto: "escuelas y equipos deportivos de la
+  zona sur de la CDMX que necesitan uniformes", no "empresas")
+- **Qué vendo:**
+- **Dónde estoy / a dónde entrego:**
 
-## What I sound like
+## Cómo sueno
 
-- **Three of my own reels or captions that sound most like me:** (paste them)
-- **On camera I am:** (fast and loud / dry / calm / funny / deadpan)
-- **Words I actually use:**
-- **Words I would never say out loud:**
-- **Do I swear:** (yes / mild / no)
-- **Emoji in captions:** (never / one, rarely / freely)
-- **Face on camera:** (always / sometimes / faceless)
-- **Voiceover or to-camera:**
-- **Pace:** (words per minute, if you have timed yourself reading a script.
-  `beats.py --wpm` uses this. Most people are between 150 and 200.)
+- **Español de:** (México, Colombia, España, neutro...)
+- **Trato:** (tú / usted / ustedes / vos)
+- **Tres de mis reels o captions que más suenan a mí:** (pégalos)
+- **A cámara soy:** (rápido y ruidoso / seco / tranquilo / chistoso / serio)
+- **Quién sale a cuadro:** (yo / el equipo / solo manos y máquinas / nadie)
+- **Palabras que sí uso:**
+- **Palabras que nunca diría en voz alta:**
+- **¿Digo groserías?:** (sí / leves / no)
+- **Emojis en captions:** (nunca / uno, de vez en cuando / libremente)
+- **Voz en off o a cámara:**
+- **Ritmo:** (palabras por minuto, si te cronometraste leyendo un guion.
+  `beats.py --wpm` lo usa. En español casi todos quedan entre 140 y 190.)
 
-## My positions
+## Mis posturas
 
-Three to five things I believe that some of my audience does not. These are
-where the good reels come from.
+De tres a cinco cosas que creo y que parte de mi público no. De aquí salen
+los buenos reels.
 
 1.
 2.
 3.
 
-## Off limits
+## Prohibido
 
-- **Topics I do not post about:**
-- **Clients, numbers or names I cannot say publicly:**
-- **Claims I am not allowed to make:** (regulated industry, employer policy, NDA)
+- **Temas de los que no publico:**
+- **Clientes, cifras o nombres que no puedo decir en público:** (y logos de
+  clientes que no autorizaron salir en redes)
+- **Afirmaciones que no puedo hacer:** (industria regulada, política de la
+  empresa, acuerdo de confidencialidad)
 
-## Proof I can use
+## Pruebas que sí puedo usar
 
-Real numbers, outcomes and stories I am happy to put my name on. The skills will
-never invent one, so if this section is empty, every draft comes back with
-`{{your number}}` in it.
+Números, resultados e historias reales que firmo con mi nombre. Las skills
+nunca inventan una, así que si esta sección está vacía, cada borrador va a
+regresar con `{{tu número}}`.
 
 -
 -
 -
 
-## The ask
+## La petición
 
-- **My keyword CTA, if I use one:** (one word, sayable, no spaces)
-- **What the keyword sends them:**
-- **Where my link goes:**
+- **Mi palabra clave para comentarios, si uso una:** (una palabra, fácil de
+  decir, sin espacios. Ej.: PRECIO)
+- **Qué recibe quien la comenta:**
+- **A dónde lleva mi enlace:** (WhatsApp, formulario de cotización, sitio)
