@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-caption.py - lint an Instagram caption and show exactly what the feed shows
-before the "... more".
+caption.py - revisa un caption de Instagram y muestra exactamente lo que se
+ve en el feed antes del "... más".
 
-Instagram gives a caption about 125 characters in the feed and hides the rest
-behind a tap. Almost every caption that fails, fails there: the hook is in
-sentence three, or the first line is a greeting, or the whole thing opens on a
-hashtag. This prints the visible window as a box so you can read it the way a
-scrolling stranger does, then checks the eight things that are worth checking.
+Instagram muestra unos 125 caracteres del caption en el feed y esconde el
+resto detrás de un toque. Casi todo caption que falla, falla ahí: el gancho
+está en la tercera oración, la primera línea es un saludo, o todo abre con un
+hashtag. Esto imprime la ventana visible en un recuadro para que la leas como
+la lee un desconocido que va pasando, y luego revisa las ocho cosas que vale
+la pena revisar. Reconoce llamados a la acción en español y en inglés.
 
-The 125-character cut is an approximation. The real number moves with the
-device, the font size and where your line breaks fall, which is exactly why
-you want a margin rather than a caption engineered to end at 125. Change it
-with --truncate if you want to test a tighter one.
+El corte de 125 caracteres es aproximado. El número real cambia con el
+dispositivo, el tamaño de letra y dónde caen tus saltos de línea; por eso
+conviene dejar margen en vez de diseñar el caption para cortar justo en 125.
+Cámbialo con --truncate si quieres probar uno más estrecho.
 
-Usage
+Uso
   python3 caption.py caption.txt
-  python3 caption.py caption.txt --keywords "proposal software,client contract"
+  python3 caption.py caption.txt --keywords "uniformes empresariales,bordado"
   pbpaste | python3 caption.py -
   python3 caption.py caption.txt --json
 """
@@ -26,6 +27,7 @@ import json
 import re
 import sys
 import textwrap
+import unicodedata
 
 LIMIT = 2200             # Instagram's hard caption limit.
 TRUNCATE = 125           # Roughly where the feed cuts to "... more".
@@ -35,14 +37,31 @@ HASHTAG_LIMIT = 5        # Instagram's cap per post or reel since 18 Dec 2025,
                          # rather than many generic ones, can improve both your
                          # content's performance and people's experience".
 
-HASHTAG_RE = re.compile(r"(?:^|\s)(#[A-Za-z0-9_]+)")
+HASHTAG_RE = re.compile(r"(?:^|\s)(#\w+)")
 MENTION_RE = re.compile(r"(?:^|\s)(@[A-Za-z0-9_.]+)")
 LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app)/\S*",
                      re.IGNORECASE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿←-⇿️]")
-CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)(?<![¿¡])\b[A-ZÁÉÍÓÚÑ][a-záéíóúüñ]{2,}\b",
+                         re.MULTILINE)
 
 ASKS = [
+    # Español
+    (re.compile(r"(?i)\bcomenta (?:la palabra |\"|«)?[A-ZÁÉÍÓÚÑ0-9]{2,}\b"), "comenta una palabra clave"),
+    (re.compile(r"(?i)\b(?:m[aá]nd(?:a|e)nos|escr[ií]b(?:e|a)nos|env[ií](?:a|e)nos|"
+                r"m[aá]ndame|escr[ií]beme)\b[^.!?\n]{0,30}\b(?:dm|mensaje|inbox|whats(?:app)?)\b"
+                r"|\bpor (?:dm|inbox|mensaje directo)\b"), "mándanos DM"),
+    (re.compile(r"(?i)\bguarda(?:lo|la)?\b(?: (?:este|esta|para))?"), "guárdalo"),
+    (re.compile(r"(?i)\bcomp[aá]rte(?:lo|la)\b|\bcomparte (?:este|esta)\b"), "compártelo"),
+    (re.compile(r"(?i)\bs[ií]gue(?:me|nos)\b"), "síguenos"),
+    (re.compile(r"(?i)\b(?:link|enlace|liga) (?:en (?:la |nuestra |mi )?bio|en el perfil)\b"), "link en bio"),
+    (re.compile(r"(?i)\b(?:desliza|toca|swipe)\b"), "desliza o toca"),
+    (re.compile(r"(?i)\b(?:cu[eé]nta(?:me|nos)|d[ií](?:me|nos)|cu[aá]l (?:prefieres|eliges|te gusta))\b"),
+     "responde una pregunta"),
+    (re.compile(r"(?i)\b(?:cotiza|pide tu cotizaci[oó]n|solicita (?:tu|una) cotizaci[oó]n|"
+                r"agenda|ap[aá]rtalo|haz tu pedido|escr[ií]benos al whats(?:app)?)\b"), "cotiza o pide"),
+    # English
+
     (re.compile(r"(?i)\bcomment (?:the word |\")?[A-Z0-9]{2,}\b"), "comment a keyword"),
     (re.compile(r"(?i)\b(?:dm|message) me\b"), "DM me"),
     (re.compile(r"(?i)\bsave (?:this|it)\b"), "save this"),
@@ -55,7 +74,17 @@ ASKS = [
 
 FILLER_TAGS = {"#viral", "#fyp", "#explore", "#explorepage", "#foryou", "#foryoupage",
                "#trending", "#instagood", "#love", "#follow", "#like4like", "#reels",
-               "#reelsinstagram", "#viralreels", "#instadaily"}
+               "#reelsinstagram", "#viralreels", "#instadaily",
+               # genéricos en español
+               "#parati", "#paratiiii", "#explorar", "#tendencia", "#mexico", "#méxico",
+               "#emprendedores", "#emprender", "#negocios", "#calidad", "#amor",
+               "#sigueme", "#sígueme", "#likeforlike", "#reelsmexico", "#viralmexico"}
+
+
+def fold(text):
+    """Minúsculas y sin acentos, para que "serigrafia" encuentre "serigrafía"."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower())
+                   if unicodedata.category(c) != "Mn")
 
 
 def visible_window(text, cut):
@@ -65,14 +94,14 @@ def visible_window(text, cut):
 
 
 def render_box(window, truncated, out=sys.stdout, width=52):
-    print("\n  WHAT THE FEED SHOWS", file=out)
+    print("\n  LO QUE SE VE EN EL FEED", file=out)
     print("  +" + "-" * (width + 2) + "+", file=out)
     lines = []
     for raw in window.split("\n"):
         lines.extend(textwrap.wrap(raw, width) or [""])
     for line in lines[:8]:
         print(f"  | {line:<{width}} |", file=out)
-    tail = "... more" if truncated else "(whole caption fits)"
+    tail = "... más" if truncated else "(cabe completo)"
     print("  +" + "-" * (width + 2 - len(tail) - 2) + f" {tail} " + "+", file=out)
 
 
@@ -97,77 +126,77 @@ def analyse(text, cut=TRUNCATE, keywords=None):
     def add(name, status, detail):
         checks.append({"check": name, "status": status, "detail": detail})
 
-    add("LENGTH", "FAIL" if chars > LIMIT else "PASS",
-        f"{chars} / {LIMIT} characters" + (f", {chars - LIMIT} over the limit"
+    add("LARGO", "FAIL" if chars > LIMIT else "PASS",
+        f"{chars} / {LIMIT} caracteres" + (f", {chars - LIMIT} sobre el límite"
                                            if chars > LIMIT else ""))
 
     if not first_line:
-        add("FIRST LINE", "FAIL", "the caption opens on a blank line")
+        add("PRIMERA LÍNEA", "FAIL", "el caption abre con una línea en blanco")
     elif first_line.startswith("#") or first_line.startswith("@"):
-        add("FIRST LINE", "FAIL",
-            "opens on a hashtag or a mention, which is the one position worth a sentence")
+        add("PRIMERA LÍNEA", "FAIL",
+            "abre con un hashtag o una mención, en el único lugar que merece una oración")
     elif len(first_line) > cut:
-        add("FIRST LINE", "WARN",
-            f"{len(first_line)} characters, so it gets cut at {cut} mid-thought. "
-            "Fine if the cut is a cliffhanger, bad if it is a subordinate clause")
+        add("PRIMERA LÍNEA", "WARN",
+            f"{len(first_line)} caracteres, así que se corta en {cut} a media idea. "
+            "Está bien si el corte deja intriga, mal si corta una subordinada")
     else:
-        add("FIRST LINE", "PASS", f"{len(first_line)} characters, lands whole")
+        add("PRIMERA LÍNEA", "PASS", f"{len(first_line)} caracteres, cabe completa")
 
-    add("HOOK IS CONCRETE", "PASS" if CONCRETE_RE.search(window) else "WARN",
-        f"{len(CONCRETE_RE.findall(window))} number(s) or name(s) in the visible window"
-        + ("" if CONCRETE_RE.search(window) else " - nothing checkable before the tap"))
+    add("GANCHO CONCRETO", "PASS" if CONCRETE_RE.search(window) else "WARN",
+        f"{len(CONCRETE_RE.findall(window))} número(s) o nombre(s) en la ventana visible"
+        + ("" if CONCRETE_RE.search(window) else ": nada verificable antes del toque"))
 
     if len(tags) > HASHTAG_LIMIT:
-        add("HASHTAGS", "FAIL", f"{len(tags)} tags, over Instagram's cap of {HASHTAG_LIMIT}. "
-                                "Tags past the fifth do not count and the block reads as old")
+        add("HASHTAGS", "FAIL", f"{len(tags)} hashtags, más que el tope de {HASHTAG_LIMIT} de "
+                                "Instagram. Los que pasan del quinto no cuentan y el bloque se ve viejo")
     elif len(tags) == HASHTAG_LIMIT and filler:
-        add("HASHTAGS", "WARN", f"{len(tags)} tags, at the cap, and "
-                                f"{len(filler)} of them generic. Spend the five on topics")
+        add("HASHTAGS", "WARN", f"{len(tags)} hashtags, en el tope, y "
+                                f"{len(filler)} genéricos. Usa los cinco en temas")
     elif filler:
-        add("HASHTAGS", "WARN", f"{len(tags)} tags, {len(filler)} of them generic "
-                                f"({', '.join(filler[:3])}). Those describe nothing")
+        add("HASHTAGS", "WARN", f"{len(tags)} hashtags, {len(filler)} genéricos "
+                                f"({', '.join(filler[:3])}). Esos no describen nada")
     else:
-        add("HASHTAGS", "PASS", f"{len(tags)} tag(s)" + (f": {' '.join(tags)}" if tags else ""))
+        add("HASHTAGS", "PASS", f"{len(tags)} hashtag(s)" + (f": {' '.join(tags)}" if tags else ""))
 
     if not tags:
-        add("TAG PLACEMENT", "PASS", "no tags to place")
+        add("LUGAR DE TAGS", "PASS", "no hay hashtags que acomodar")
     elif any(re.search(r"(?:^|\s)" + re.escape(t) + r"\b", window) for t in tags):
-        add("TAG PLACEMENT", "WARN", "a hashtag is inside the visible window, "
-                                     "spending feed space on a label")
+        add("LUGAR DE TAGS", "WARN", "hay un hashtag en la ventana visible, "
+                                     "gastando espacio del feed en una etiqueta")
     else:
-        add("TAG PLACEMENT", "PASS", "tags are below the fold")
+        add("LUGAR DE TAGS", "PASS", "los hashtags quedan debajo del corte")
 
-    add("LINKS", "WARN" if links else "PASS",
-        f"{len(links)} link(s) in the caption, and captions are not clickable. "
-        f"Move it to the bio or the DM" if links else "no dead links in the body")
+    add("ENLACES", "WARN" if links else "PASS",
+        f"{len(links)} enlace(s) en el caption, y los captions no son clicables. "
+        f"Pásalo a la bio o al DM" if links else "sin enlaces muertos en el texto")
 
     if len(asks) == 1:
-        add("ONE ASK", "PASS", f"one call to action: {asks[0]}")
+        add("UNA PETICIÓN", "PASS", f"un llamado a la acción: {asks[0]}")
     elif not asks:
-        add("ONE ASK", "WARN", "no call to action. Decide what this post is for")
+        add("UNA PETICIÓN", "WARN", "sin llamado a la acción. Decide para qué es este post")
     else:
-        add("ONE ASK", "WARN", f"{len(asks)} asks ({', '.join(asks)}). "
-                               "Two asks is the same as none")
+        add("UNA PETICIÓN", "WARN", f"{len(asks)} peticiones ({', '.join(asks)}). "
+                                    "Dos peticiones valen lo mismo que ninguna")
 
     density = len(emoji) * 100 / max(chars, 1)
     add("EMOJI", "WARN" if density > 4 else "PASS",
-        f"{len(emoji)} emoji, {density:.1f} per 100 characters"
-        + (" - reads as decoration" if density > 4 else ""))
+        f"{len(emoji)} emoji, {density:.1f} por cada 100 caracteres"
+        + (": se lee como decoración" if density > 4 else ""))
 
     if keywords:
-        low = stripped.lower()
-        found = [k for k in keywords if k.lower() in low]
-        missing = [k for k in keywords if k.lower() not in low]
-        in_window = [k for k in found if k.lower() in window.lower()]
+        low = fold(stripped)
+        found = [k for k in keywords if fold(k) in low]
+        missing = [k for k in keywords if fold(k) not in low]
+        in_window = [k for k in found if fold(k) in fold(window)]
         status = "PASS" if not missing else ("WARN" if found else "FAIL")
-        add("SEARCH TERMS", status,
-            f"{len(found)}/{len(keywords)} present"
-            + (f", {len(in_window)} in the visible window" if found else "")
-            + (f". Missing: {', '.join(missing)}" if missing else ""))
+        add("BÚSQUEDA", status,
+            f"{len(found)}/{len(keywords)} presentes"
+            + (f", {len(in_window)} en la ventana visible" if found else "")
+            + (f". Faltan: {', '.join(missing)}" if missing else ""))
 
     fails = sum(1 for c in checks if c["status"] == "FAIL")
     warns = sum(1 for c in checks if c["status"] == "WARN")
-    verdict = "FIX" if fails else ("REVIEW" if warns else "READY")
+    verdict = "CORREGIR" if fails else ("REVISAR" if warns else "LISTO")
 
     return {
         "characters": chars, "limit": LIMIT, "truncate_at": cut,
@@ -179,25 +208,28 @@ def analyse(text, cut=TRUNCATE, keywords=None):
     }
 
 
+STATUS = {"PASS": "OK", "WARN": "OJO", "FAIL": "FALLA"}
+
+
 def render(a, out=sys.stdout):
-    head = (f"CAPTION LINT  ·  {a['characters']} / {a['limit']} chars  ·  "
-            f"{len(a['hashtags'])} hashtags  ·  {len(a['asks'])} ask(s)")
+    head = (f"REVISIÓN DE CAPTION  ·  {a['characters']} / {a['limit']} caracteres  ·  "
+            f"{len(a['hashtags'])} hashtags  ·  {len(a['asks'])} petición(es)")
     print("\n" + head, file=out)
     print("=" * max(len(head), 62), file=out)
     render_box(a["visible"], a["truncated"], out=out)
     print("", file=out)
     for c in a["checks"]:
-        print(f"  {c['status']:<5} {c['check']:<17} {c['detail']}", file=out)
+        print(f"  {STATUS[c['status']]:<5} {c['check']:<17} {c['detail']}", file=out)
     print("-" * max(len(head), 62), file=out)
-    print(f"  VERDICT  {a['verdict']}\n", file=out)
+    print(f"  VEREDICTO  {a['verdict']}\n", file=out)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Lint an Instagram caption.")
-    ap.add_argument("input", nargs="?", default="-", help="caption file, or - for stdin")
+    ap = argparse.ArgumentParser(description="Revisa un caption de Instagram.")
+    ap.add_argument("input", nargs="?", default="-", help="archivo del caption, o - para stdin")
     ap.add_argument("--truncate", type=int, default=TRUNCATE,
-                    help=f"characters shown before '... more' (default {TRUNCATE})")
-    ap.add_argument("--keywords", default="", help="comma-separated terms you want to be found for")
+                    help=f"caracteres visibles antes de '... más' (por defecto {TRUNCATE})")
+    ap.add_argument("--keywords", default="", help="términos separados por coma con los que quieres que te encuentren")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -207,7 +239,7 @@ def main():
         print(json.dumps(a, indent=2, ensure_ascii=False))
     else:
         render(a)
-    sys.exit(0 if a["verdict"] == "READY" else 1)
+    sys.exit(0 if a["verdict"] == "LISTO" else 1)
 
 
 if __name__ == "__main__":

@@ -1,338 +1,278 @@
-# The Instagram agent skill
+# Skill de agente para Instagram, en español
 
-Thirteen Claude skills that run an Instagram account. Free, MIT, no signup, no
-API key, nothing to connect.
+Trece skills de Claude para llevar una cuenta de Instagram, adaptadas al
+español. Gratis, MIT, sin registro, sin API key, sin nada que conectar.
 
-One of them writes your Reels off 26 hook formulas and scores the hook before
-you waste a take on it. One goes and finds the reels that are actually working
-in your niche and ranks them by how far each beat its own account. One writes
-the caption and shows you exactly what the feed shows before the "... more".
-One scores your profile out of 100 and rewrites what lost points. One plans the
-week.
+Esta es una adaptación al español del paquete
+[instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill)
+de Jake Schincariol. Las skills piden y escriben en español, y los cinco
+scripts entienden texto en español (acentos, ñ, ¿ ¡, abreviaturas como "Co."
+o "Lic."). El README original está en [`README.en.md`](README.en.md) y los
+datos en inglés siguen disponibles (`slop.en.json`, `hooks.en.json`,
+`rubric.en.json`, `voice.en.md`).
 
-And one is the humanizer, which is the reason the rest are usable. It strips
-the em dashes, the slop vocabulary and the invisible watermark characters out
-of a draft, then scores what is left against a five-check panel before you ever
-see it.
+Una escribe tus Reels con 26 fórmulas de gancho y califica el gancho antes de
+que gastes una toma. Otra busca los reels que de verdad funcionan en tu giro y
+los ordena por cuánto superaron a su propia cuenta. Otra escribe el caption y
+te enseña exactamente lo que se ve antes del "... más". Otra califica tu
+perfil sobre 100 y reescribe lo que pierde puntos. Otra planea la semana.
 
-**Nothing gets posted until you say yes.** These skills write. You post.
+Y una es el humanizador, que es lo que hace usables a las demás. Quita las
+rayas, las muletillas de folleto y los caracteres invisibles de un borrador,
+y luego lo califica con un panel de cinco revisiones antes de que lo veas.
 
-## Install
+**No se publica nada hasta que digas que sí.** Estas skills escriben. Tú
+publicas.
 
-Paste this into Claude:
+## Instalación
+
+Pégale esto a Claude:
 
 ```
-https://github.com/Jakeschincariol/instagram-agent-skill
+https://github.com/Alva99/instagram-agent-skill
 
-Install this skill, then confirm /ig-reel works.
+Instala esta skill y confirma que /ig-reel funciona.
 ```
 
-Or do it yourself, in Claude Code:
+O a mano, en Claude Code:
 
 ```bash
-git clone https://github.com/Jakeschincariol/instagram-agent-skill.git
+git clone https://github.com/Alva99/instagram-agent-skill.git
 cp -r instagram-agent-skill/skills/ig-* ~/.claude/skills/
 ```
 
-Or as a plugin:
+O como plugin:
 
 ```
-/plugin marketplace add Jakeschincariol/instagram-agent-skill
+/plugin marketplace add Alva99/instagram-agent-skill
 /plugin install instagram-agent
 ```
 
-Project-local instead of global: copy the same folders into your repo's
-`.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the five Python tools, which is most
-of the point of `/ig-reel` and `/ig-human`, but the rest works.
+Para un solo proyecto en vez de global, copia las mismas carpetas al
+`.claude/skills/` de tu repo. ¿Sin Claude Code? Pega cualquier `SKILL.md` al
+inicio de un chat y funciona como modo. Pierdes los cinco scripts, que son
+casi todo el chiste de `/ig-reel` y `/ig-human`, pero lo demás funciona.
 
-Then spend ten minutes on `templates/voice.md`. Copy it to
-`~/.claude/instagram/voice.md` and fill it in, or send Claude three of your own
-reels and say "write my voice.md from these". Every skill reads that file. It
-matters more here than on other platforms, because you have to say the words
-out loud.
+Luego dedica diez minutos a `templates/voice.md`. Cópialo a
+`~/.claude/instagram/voice.md` y llénalo, o mándale a Claude tres de tus
+reels y dile "escribe mi voice.md con esto". Todas las skills leen ese
+archivo. Ahí defines también si hablas de tú o de usted y de qué país es tu
+español.
 
-## The thirteen
+## Las trece
 
-| command | what it does |
+| comando | qué hace |
 | --- | --- |
-| `/ig-reel` | One idea into a Reel. Three hooks from [26 formulas](skills/ig-reel/hooks.json), scored, then the script, the on-screen text and a timed beat sheet. |
-| `/ig-viral` | Goes and finds what is working in your niche, ranks it by multiple over each account's own median, names the formula, writes the swipe file. |
-| `/ig-caption` | The caption, linted. Shows you the 125 characters the feed actually shows before the tap. |
-| `/ig-carousel` | Swipe posts. The cover that earns the swipe, slide copy, and the 1080x1350 files. |
-| `/ig-story` | The daily story sequence, which sticker does which job, and the DM funnel that starts with them moving first. |
-| `/ig-profile` | Scores your profile against a [12-part rubric](skills/ig-profile/rubric.json) out of 100, then rewrites in fix-first order. |
-| `/ig-plan` | The week. What to post, which format, when, and the 10 accounts to engage with. |
-| `/ig-human` | The humanizer. Two scripts that actually run. See below. |
-| `/ig-comment` | Comments on other people's posts. Nine types, picked by what the post actually is. Never "🔥🔥🔥". |
-| `/ig-reply` | The thread under your own post. Sorts into keyword / lead / substance / question / support / noise, then writes in that order. |
-| `/ig-dm` | The keyword delivery, the first message, the collab pitch, and the two follow-ups. Two. |
-| `/ig-repurpose` | One video, podcast or newsletter into a week of reels and carousels that each stand alone. |
-| `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
+| `/ig-reel` | Una idea a un Reel. Tres ganchos de [26 fórmulas](skills/ig-reel/hooks.json), calificados; luego el guion, el texto en pantalla y una hoja de tiempos. |
+| `/ig-viral` | Busca lo que funciona en tu giro, lo ordena por múltiplo sobre la mediana de cada cuenta, nombra la fórmula y escribe el archivo de referencias. |
+| `/ig-caption` | El caption, revisado. Te enseña los 125 caracteres que muestra el feed antes del toque. |
+| `/ig-carousel` | Carruseles. La portada que se gana el deslizar, el texto de cada diapositiva y los archivos de 1080x1350. |
+| `/ig-story` | La secuencia diaria de historias, qué sticker hace qué trabajo, y el embudo al DM que empieza cuando ellos se mueven primero. |
+| `/ig-profile` | Califica tu perfil con una [rúbrica de 12 partes](skills/ig-profile/rubric.json) sobre 100 y reescribe en orden de prioridad. |
+| `/ig-plan` | La semana. Qué publicar, en qué formato, cuándo, y las 10 cuentas con las que interactuar. |
+| `/ig-human` | El humanizador. Dos scripts que de verdad corren. |
+| `/ig-comment` | Comentarios en posts de otros. Nueve tipos, elegidos según lo que el post es. Nunca "🔥🔥🔥". |
+| `/ig-reply` | Los comentarios de tus propios posts. Los clasifica en palabra clave / cliente / fondo / pregunta / apoyo / ruido y responde en ese orden. |
+| `/ig-dm` | La entrega por palabra clave, el primer mensaje, la propuesta de colaboración y los dos seguimientos. Dos. |
+| `/ig-repurpose` | Un video, podcast o newsletter convertido en una semana de reels y carruseles que se sostienen solos. |
+| `/ig-audit` | Análisis de lo que ya publicaste. Ordena por múltiplo y por envíos por alcance, no por vistas. |
 
-## The five tools that actually run
+## Los cinco scripts
 
-No dependencies, no network, nothing uploaded. They run on your machine, on
-your text.
+Sin dependencias, sin red, no se sube nada. Corren en tu máquina, sobre tu
+texto. Su salida está en español.
 
-### Hooks
+### Ganchos
 
 ```bash
-python3 hookscore.py hooks.txt              # rank your options
-python3 beats.py script.txt --target 30     # time it before you shoot it
+python3 hookscore.py ganchos.txt             # ordena tus opciones
+python3 beats.py guion.txt --target 30       # mídelo antes de grabar
 ```
 
 ```
-HOOK RANKING
+RANKING DE GANCHOS
 ==============================================================================
-->  85.6 STRONG  Nobody tells you that your first 30 reels are supposed to f...
-        weakest: SPECIFICITY (75)
-    81.4 STRONG  I lost $18,000 because of one missing contract.
-        weakest: ADDRESS (70)
-    54.4 OK      Stop scrolling if you want to grow on Instagram in 2026 🔥
-        weakest: STAKES (70)
-        dealbreaker: Opens with "stop scrolling". Asking for attention proves
-                     you have not earned it.
-     9.6 WEAK    Hey guys, today I wanted to talk about content strategy
-        weakest: FRONTLOAD (0)
-        dealbreaker: Greeting. Nobody came to the feed to be greeted.
+->  85.8 FUERTE  Deja de pagar $90 por playera bordada
+        más débil: CONCRECIÓN (75)
+    81.4 FUERTE  Nadie te dice que el vinil se cae a las 20 lavadas
+        más débil: TENSIÓN (70)
+    50.6 OK      40 playeras bordadas en 3 días para un equipo de Tláhuac
+        más débil: TENSIÓN (20)
+     5.4 FLOJO   Hola a todos, hoy les quiero platicar de uniformes
+        más débil: AL FRENTE (0)
+        descalifica: Saludo. Nadie entró al feed para que lo saludaran.
 ```
 
-`beats.py` estimates how long each line takes to say, stacks them into
-timecodes, and flags the four things that kill a Reel in the edit: a hook that
-runs past three seconds, a beat long enough for the viewer to leave, a run of
-lines with nothing concrete in them, and no loop back to the first line.
+`beats.py` estima cuánto tarda en decirse cada línea (160 palabras por minuto
+por defecto), las acomoda en códigos de tiempo y marca las cuatro cosas que
+matan un Reel en la edición: un gancho de más de tres segundos, una toma tan
+larga que la gente se va, una racha de líneas sin nada concreto y la falta de
+loop con la primera línea.
 
 ```
-BEAT SHEET  ·  73 words  ·  ~26.6s at 165 wpm  ·  target 30.0s
+HOJA DE TIEMPOS  ·  77 palabras  ·  ~28.9s a 160 ppm  ·  meta 30s
 ========================================================================
-  0:00.0   2.9s  HOOK    I lost $18,000 because of one missing contract.
-  0:02.9  14.6s  MID     Here is the exact clause I now put in every single...
-                         ^ 14.6s on one beat
-  0:17.4   2.9s          Section 4. Payment on delivery, not on approval.
-  0:20.4   2.9s          Approval is a feeling. Delivery is a date.
-  0:23.3   3.3s  CTA     That one word change is worth $18,000 to me.
+  0:00.0   2.2s  GANCHO     40 playeras bordadas en 3 días.
+  0:02.2   6.4s             Un equipo de futbol de Tláhuac nos pidió número y apodo...
+                            ^ 6.4s en una sola toma
+  ...
+  0:23.6   5.2s  CTA        Mándanos tu logo por DM y te decimos en cuántos días...
 ------------------------------------------------------------------------
-  - Beat 2 runs past 4s. Either split the line or change what is on screen
-    inside it. A static frame is where people leave.
-  - Loops: the last beat repeats "$18,000" from the hook. Second watches are
-    free reach.
-  - 3.5s under target. Either add 9 words or shoot it short. Short is usually
-    right.
+  - Hace loop: la última toma repite "días, playeras" del gancho.
+  - El largo va en la meta (28.9s contra 30.0s).
 ```
 
-### The caption
+### El caption
 
 ```bash
-python3 caption.py caption.txt --keywords "client contracts,freelance pricing"
+python3 caption.py caption.txt --keywords "uniformes,serigrafía"
 ```
 
-Instagram gives a caption about 125 characters in the feed and hides the rest
-behind a tap. Almost every caption that fails, fails there. So the first thing
-this prints is that window, as a box, the way a scrolling stranger reads it:
-
 ```
-  WHAT THE FEED SHOWS
+  LO QUE SE VE EN EL FEED
   +------------------------------------------------------+
-  | I lost $18,000 because of one missing clause in a    |
-  | contract, and the worst part is that I had read the  |
-  | thing twice before I si                              |
-  +-------------------------------------------- ... more +
+  | La semana pasada nos llegó un pedido raro: 40        |
+  | playeras para un equipo de futbol de Tláhuac, con    |
+  | número y apodo en la espalda.                        |
+  +--------------------------------------------- ... más +
 
-  PASS  LENGTH            389 / 2200 characters
-  WARN  FIRST LINE        133 characters, so it gets cut at 125 mid-thought
-  PASS  HOOK IS CONCRETE  2 numbers or names in the visible window
-  PASS  HASHTAGS          3 tags: #freelance #contracts #agencyowner
-  PASS  ONE ASK           one call to action: comment a keyword
-  WARN  SEARCH TERMS      1/2 present. Missing: client contracts
+  OK    LARGO             526 / 2200 caracteres
+  OJO   PRIMERA LÍNEA     143 caracteres, así que se corta en 125 a media idea.
+  OK    GANCHO CONCRETO   2 número(s) o nombre(s) en la ventana visible
+  OK    HASHTAGS          4 hashtag(s): #uniformes #serigrafia #bordado #tlahuac
+  OK    UNA PETICIÓN      un llamado a la acción: mándanos DM
+  OK    BÚSQUEDA          2/2 presentes, 0 en la ventana visible
 ```
 
-It enforces the current hashtag cap, which is **five per post**, not thirty.
-Instagram cut it on 18 December 2025.
+Reconoce llamados a la acción en español ("mándanos DM", "cotiza",
+"guárdalo", "comenta PRECIO", "link en bio") e inglés, marca hashtags
+genéricos (`#parati`, `#mexico`, `#emprendedores`) y aplica el tope de cinco
+hashtags por publicación.
 
-### The humanizer
+### El humanizador
 
 ```bash
-python3 humanize.py draft.txt --report      # clean it, show every change
-python3 detect.py draft.txt                  # score it, five checks
-python3 detect.py before.txt after.txt       # prove the delta
+python3 humanize.py borrador.txt --report     # límpialo y muestra cada cambio
+python3 detect.py borrador.txt                 # califícalo, cinco revisiones
+python3 detect.py antes.txt despues.txt        # demuestra la diferencia
 ```
 
-**What comes out automatically:**
+**Lo que sale solo:** caracteres invisibles, tipografía (raya a coma,
+comillas curvas a rectas; ¿ ¡ « » no se tocan) y 167 muletillas en español
+con reemplazo llano: "en el mundo actual", "juega un papel fundamental",
+"llevar al siguiente nivel", "soluciones integrales", "nos enorgullece", más
+el bloque de Instagram ("deja de hacer scroll", "síguenos para más",
+"etiqueta a alguien que necesite esto"). Vive en
+[`slop.json`](skills/ig-human/slop.json) y está hecho para editarse.
 
-- **Invisible characters.** Zero-width spaces and joiners, word joiners, soft
-  hyphens, byte-order marks, Unicode tag characters, invisible separators,
-  non-breaking and narrow spaces. Your keyboard does not make these. They
-  survive copy-paste and they are invisible in every editor you own.
-- **Typography.** Em dash to comma, en dash to hyphen, curly quotes to
-  straight, ellipsis to three dots, and the orphaned punctuation that leaves.
-- **The lexicon.** 154 stock words and phrases with plain-English replacements.
-  The last block of it is Instagram-specific: "stop scrolling", "in today's
-  video", "follow for more", "tag someone who needs this", "the algorithm
-  loves", "run don't walk". It lives in
-  [`slop.json`](skills/ig-human/slop.json) and it is meant to be edited.
+**Lo que se marca en vez de corregirse:** "No es solo X, es Y", "No solo X,
+sino también Y", tríadas, "¿El resultado?", "¿Alguna vez te has
+preguntado...?", aperturas de folleto ("Descubre..."), listas con emojis
+como viñetas, muros de hashtags y carnada de seguir o etiquetar.
 
-**What gets flagged instead of fixed:** "It's not just X, it's Y", rule-of-three
-triads, the video preamble, emoji bullet lists, three shouted words in a row,
-hashtag walls, reflex follow bait, uniform sentence length. Changing the shape
-of a sentence needs judgement, so those come back for a rewrite rather than
-getting mangled by a regex.
-
-Run against a caption written to be as bad as possible:
+Con un caption de folleto escrito a propósito para que suene a IA:
 
 ```
-  BURSTINESS    ###################.....  78.4
-  SPECIFICITY   #############...........  53.6    3.4 concrete markers per 100 words
-  SLOP DENSITY  ........................   0.0    20 stock terms, 23.0 per 100 words
-  FINGERPRINT   ################........  68.7    1 em dash
-  VOICE         #################.......  70.0    9 structural tells
-  ------------------------------------------------------------
-  HUMAN SCORE   ########................  32.5   FLAGGED
+  PUNTAJE HUMANO  #########...............  37.9   MARCADO
 ```
 
-After `humanize.py`, with the flagged structures still unrewritten:
+Después de `humanize.py`, con las estructuras marcadas todavía sin
+reescribir:
 
 ```
-  HUMAN SCORE   ###################.....  79.7   PASS    (+47.2)
+  37.9 MARCADO  ->  60.6 REVISAR   (+22.7)
 ```
 
-### The swipe file
+Un caption real del taller, escrito por una persona, saca 94.9 PASA.
+
+### El archivo de referencias
 
 ```bash
-python3 swipe.py captured.tsv --out ~/.claude/instagram/swipe.md
+python3 swipe.py capturados.tsv --out ~/.claude/instagram/swipe.md
 ```
 
-Raw views are not evidence. A 2,000,000-follower account doing 400,000 views
-had a quiet Tuesday. A 4,000-follower account doing 400,000 views found
-something. `swipe.py` ranks on the multiple over each account's own median,
-names the hook formula, and prints what separates the top third from the
-bottom third.
+Ordena por múltiplo sobre la mediana de cada cuenta, no por vistas, nombra
+la fórmula de gancho y dice qué separa al tercio de arriba del de abajo.
+Acepta encabezados en español (`cuenta seguidores mediana vistas gancho`).
+
+## Qué cambió respecto al original
+
+- Las 13 `SKILL.md`, la plantilla `voice.md`, la rúbrica de perfil y las 26
+  fórmulas de gancho están en español, con ejemplos en español y `match`
+  escritos para cómo se habla en español. Los originales siguen como
+  `*.en.*`.
+- `slop.json` es un léxico nuevo en español (167 términos, 18 estructuras).
+- `detect.py` detecta el idioma. En español la revisión de VOZ ya no busca
+  contracciones del inglés: cuenta persona gramatical ("bordamos",
+  "mándanos", tú, nos) y preguntas o exclamaciones al lector. Antes, un
+  caption humano en español salía MARCADO.
+- `humanize.py` ya no pone mayúscula después de abreviaturas ("Hata & Co.
+  bordamos" quedaba "Co. Bordamos") y limpia los ¿? ¡! que quedan huérfanos.
+- Todos los scripts cuentan bien palabras con acentos y ñ (antes "Tláhuac"
+  contaba como dos palabras) y aceptan hashtags con acento.
+
+## La letra chica, que es la parte honesta
+
+**Estas skills no publican en Instagram.** Existe una API oficial de
+publicación para cuentas profesionales, y requiere una app de desarrollador
+de Meta, una página vinculada, un token de larga duración y revisión de la
+app, que no es algo que una skill pueda darte. Todo lo demás que la gente usa
+para automatizar publicaciones, comentarios, follows o DMs es automatización
+del navegador o una herramienta de terceros, y las dos violan las
+[Condiciones de uso de Instagram](https://help.instagram.com/581066165581870)
+y hacen que bloqueen acciones de la cuenta. Por eso cada skill termina igual:
+un bloque listo para copiar, y tú lo publicas.
+
+La excepción son las respuestas automáticas por palabra clave en DM, que
+Instagram permite con sus propias herramientas y socios aprobados, y que solo
+se disparan después de que alguien comenta. `/ig-dm` dice dónde está la línea.
+
+**`/ig-viral` lee, no raspa.** Diez cuentas, una docena de reels cada una, a
+velocidad humana, contigo manejando tu propio navegador. Nunca pide tu
+contraseña y nunca inicia sesión por ti.
+
+**Las cinco revisiones son heurísticas locales, no APIs de detectores.** No
+son GPTZero, Originality, Copyleaks, Winston ni Turnitin, no los llaman y no
+pueden prometer su veredicto. En español, los umbrales se ajustaron con pocos
+ejemplos: tómalos como guía.
+
+**El calificador de ganchos no predice ganadores.** El autor original lo
+probó con 74 ganchos reales en inglés: separa bien un gancho real de uno
+malo a propósito (AUC 0.83), pero casi no distingue los éxitos de un creador
+de sus fracasos (AUC 0.56, donde 0.50 es un volado). Esa medición no se ha
+repetido en español. Úsalo para descartar ganchos flojos y confía en tu
+gráfica de retención.
+
+**Nada aquí inventa.** Ni métricas, ni clientes, ni resultados a tu nombre.
+Si un borrador necesita un número que no diste, regresa con `{{tu número}}`
+y una marca. Los ejemplos de este README y de las skills son ilustrativos.
+
+**Los números de la plataforma caducan.** El tope de cinco hashtags lo
+reporta el autor original (diciembre de 2025). Si algo de aquí contradice lo
+que hace Instagram cuando lo leas, Instagram tiene razón.
+
+## Archivos
 
 ```
-SWIPE FILE  ·  4 reels  ·  4 accounts  ·  baseline: account median
-==============================================================================
-    60.0x  hook  57  #9  The Steal              @c                 180,000
-           "steal this four line follow up it took me two years"
-    37.5x  hook  86  #3  Nobody Tells You       @a                 412,000
-           "nobody tells you that your first 30 reels are supposed to flop"
-     1.3x  hook  13  -   unclassified           @b               1,200,000
-           "in this video I am going to show you my morning routine"
+skills/ig-reel/hooks.json          26 fórmulas de gancho en español (hooks.en.json: inglés)
+skills/ig-reel/hookscore.py        el panel de cinco propiedades del gancho
+skills/ig-reel/beats.py            del guion a la hoja de tiempos
+skills/ig-caption/caption.py       la vista previa del corte y el revisor de captions
+skills/ig-human/slop.json          el léxico en español: 167 términos, 18 invisibles, 18 estructuras
+skills/ig-human/slop.en.json       el léxico original en inglés
+skills/ig-human/humanize.py        las tres pasadas de limpieza
+skills/ig-human/detect.py          el panel de cinco revisiones (detecta idioma)
+skills/ig-viral/swipe.py           ranking por múltiplo y clasificación de fórmulas
+skills/ig-profile/rubric.json      la calificación de perfil sobre 100 (rubric.en.json: inglés)
+templates/voice.md                 tu perfil de voz. Llénalo primero. (voice.en.md: inglés)
 ```
 
-## What I actually measured, which is the part worth reading
+## Créditos
 
-I did not want to publish a hook scorer on the claim that it feels right, so I
-tested it. The corpus is **74 real short-form hooks**: the first three seconds
-of the auto-caption track from the top eight and bottom eight performing shorts
-on each of five channels, view counts from 931 to 550,000.
+Paquete original de Jake Schincariol, [opusjake.ai](https://opusjake.ai):
+[instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill).
+Adaptación al español en este fork.
 
-They are YouTube Shorts rather than Reels, because Instagram does not hand you
-view counts you can collect without logging into somebody's account, and
-scraping it would violate the Terms this repo tells you not to violate. The
-hook grammar is the same and the sourcing is public. That is a real limitation
-and it is stated here rather than buried.
+## Licencia
 
-**Three results, two of them uncomfortable:**
-
-**1. It catches bad hooks well.** Against ten hooks written deliberately badly,
-AUC 0.83, and nine of the ten scored below the median of the real corpus. If
-your hook opens on a greeting, a preamble or nothing concrete, this tells you.
-
-**2. It does not pick winners.** Separating a good creator's hits from that
-same creator's misses: **AUC 0.56, where 0.50 is a coin flip.** Of the five
-checks, only SPECIFICITY separated the bands meaningfully, by 60 points of
-median. STAKES and ADDRESS had identical medians in both bands, which means on
-this corpus they measured nothing.
-
-So the honest use is: kill the obviously weak hooks before you shoot them, then
-trust your own retention graph. Nothing that reads text can tell you which of
-two decent hooks will travel, because that is decided by your face, your edit,
-your audio and who Instagram shows it to.
-
-**3. The formula classifier was broken and the test is what caught it.** The
-`match` regexes in `hooks.json` were written off my own templates, and they
-named **8%** of real hooks. People do not speak in templates. Rewriting them
-against actual transcribed speech took it to **49%**, and four formulas went
-into the set because they kept appearing and were not there: Contrarian Flip,
-The Statistic, The Reveal, Someone Else's Result, plus The Superlative. On the
-other 51% it abstains, which is correct: a lot of short-form is podcast clips
-that have no hook formula at all.
-
-One fixed bug worth naming: `SPECIFICITY` only counted digits, so "zero
-dollars" and "three marketing books" scored as having nothing concrete in them.
-Spoken hooks say their numbers out loud.
-
-If you re-run this on a bigger or cleaner corpus and get a different answer, I
-would rather know. The measurement script is not in the repo because it depends
-on `yt-dlp`, but the method is four lines and is written out in
-[`/ig-viral`](skills/ig-viral/SKILL.md).
-
-## The fine print, which is the honest part
-
-**These skills do not post to Instagram.** There is a real Content Publishing
-API for Professional accounts, and it needs a Meta developer app, a linked
-Page, a long-lived token and app review, which is not a thing a skill can hand
-you. Everything else people use to automate posting, commenting, following or
-DMing is browser automation or a third-party tool, and both violate
-[Instagram's Terms of Use](https://help.instagram.com/581066165581870) and get
-accounts action-blocked. So every skill here ends the same way: a copy-ready
-block, and you post it. That is not a limitation bolted on afterwards, it is
-the design, and it is why the approval gate is real rather than a setting.
-
-The one exception is keyword auto-replies in DMs, which Instagram supports
-through its own tools and approved partners, and which only fire after somebody
-comments first. `/ig-dm` says where that line is.
-
-**`/ig-viral` reads, it does not scrape.** Ten accounts, a dozen reels each, at
-human speed, with you driving your own browser. It never asks for your password
-and never logs in as you. Automated collection at volume is the thing that gets
-accounts restricted, and a crawler is not what this is.
-
-**The five detection checks are local heuristics, not detector APIs.** They are
-modelled on the signals public detectors key on and they run entirely on your
-machine. They are not GPTZero, Originality, Copyleaks, Winston or Turnitin,
-they do not call those services, and they cannot promise those verdicts. Fixing
-what they measure tends to move those numbers, because they are measuring the
-same underlying things. That is the whole claim. Nobody can honestly sell you
-"undetectable", and anybody who does is selling you something.
-
-**The invisible-character pass is real and it is narrow.** It removes the
-zero-width and format characters that end up in generated text and survive a
-copy-paste. That is a genuine, checkable fingerprint. It is not a claim about
-defeating a cryptographic watermarking scheme, and this repo does not make one.
-
-**Nothing here fabricates.** No invented metrics, clients or outcomes go under
-your name. If a draft needs a number you have not given, it comes back with
-`{{your number}}` in it and a flag, every time.
-
-**Platform numbers go stale.** The hashtag cap moved from 30 to 5 in December
-2025 while this repo was being written, and the linter had the old number in it
-until the fact got checked. If something here contradicts what Instagram is
-doing when you read it, Instagram is right.
-
-## Files
-
-```
-skills/ig-reel/hooks.json          26 hook formulas: template, example, on-screen line,
-                                   what it is for, how it gets ruined, and a match regex
-skills/ig-reel/hookscore.py        the five-property hook panel
-skills/ig-reel/beats.py            script to timed beat sheet
-skills/ig-caption/caption.py       the truncation preview and the caption linter
-skills/ig-human/slop.json          the lexicon: 154 terms, 18 invisible classes, 16 tells
-skills/ig-human/humanize.py        the three cleaning passes
-skills/ig-human/detect.py          the five-check panel
-skills/ig-viral/swipe.py           outlier ranking and formula classification
-skills/ig-profile/rubric.json      the 100-point profile score
-templates/voice.md                 your voice profile. Fill this in first.
-```
-
-## Credit
-
-Made by Jake Schincariol, [opusjake.ai](https://opusjake.ai).
-
-Sibling repo, same idea for a different platform:
-[linkedin-agent-skill](https://github.com/Jakeschincariol/linkedin-agent-skill).
-
-## License
-
-MIT. Take it, change it, ship it.
+MIT, igual que el original. Ver [`LICENSE`](LICENSE).
