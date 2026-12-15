@@ -158,7 +158,7 @@
       "on_screen": "30 POSTS, 0 VENTAS",
       "best_for": "Empatía y confianza. Contar el fracaso con número da permiso a quien empieza.",
       "trap": "Un fracaso que en realidad es presunción.",
-      "match": "\\b(?:mis|nuestr[oa]s) primer[oa]s\\s+\\d+\\b|\\bprimer[oa]s\\s+\\d+\\s+(?:reels?|videos?|posts?|publicaciones|clientes|pedidos|meses)\\b"
+      "match": "\\b(?:l[oa]s|mis|nuestr[oa]s) primer[oa]s\\s+\\d+\\b|\\bprimer[oa]s\\s+\\d+\\s+(?:reels?|videos?|posts?|publicaciones|clientes|pedidos|meses)\\b"
     },
     {
       "id": 16,
@@ -198,7 +198,7 @@
       "on_screen": "ANTES DEL 15 DE JULIO",
       "best_for": "Temporadas. Una fecha real crea urgencia sin gritar.",
       "trap": "Una urgencia inventada. Si no hay fecha real, no uses esta fórmula.",
-      "match": "\\bantes (?:de que|del|de)\\b[^.!?]*\\b(?:cambie|termine|cierre|se acabe|empiece|inicie|\\d{1,2} de \\w+)\\b|\\b[úu]ltimo d[ií]a\\b|\\bcierra(?:mos)? pedidos\\b"
+      "match": "\\bantes (?:de que|del|de)\\b[^.!?]*\\b(?:cambie|termine|cierre|se acabe|empiece|inicie|\\d{1,2} de \\w+)\\b|\\b[úu]ltimo d[ií]a\\b|\\b(?:cierra|cierran|cerramos|cerrar) (?:los )?pedidos\\b"
     },
     {
       "id": 20,
@@ -258,7 +258,7 @@
       "on_screen": "DEJÓ DE REPONER",
       "best_for": "Prueba social. El resultado de otro se cree más que una promesa tuya.",
       "trap": "Inventar el caso o el resultado. Si no tienes permiso de nombrarlo, no lo nombres.",
-      "match": "\\b(?:hab[ií]a|hay) (?:un|una|este|esta)\\b|\\b(?:un|una) (?:cliente|clienta|escuela|empresa|equipo|amigo|amiga|señora|señor) (?:que|nos|me|de)\\b"
+      "match": "\\bhab[ií]a (?:un|una|este|esta)\\b|\\b(?:un|una) (?:cliente|clienta|escuela|empresa|constructora|señora|señor|amigo|amiga|equipo|maestra|maestro)\\b[^.!?]{0,30}\\b(?:nos|me|le) (?:pidi|mand|dij|escrib|cont|encarg)\\w*|^\\s*(?:un|una) (?:cliente|clienta|escuela|empresa|constructora|señora|señor|equipo)\\b[^.!?]{0,40}\\b(?:cambi|dej|pas|ahorr|logr|vend|gan)[óo]\\b"
     },
     {
       "id": 26,

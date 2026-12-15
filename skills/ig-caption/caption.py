@@ -51,7 +51,7 @@ ASKS = [
     (re.compile(r"(?i)\b(?:m[aá]nd(?:a|e)nos|escr[ií]b(?:e|a)nos|env[ií](?:a|e)nos|"
                 r"m[aá]ndame|escr[ií]beme)\b[^.!?\n]{0,30}\b(?:dm|mensaje|inbox|whats(?:app)?)\b"
                 r"|\bpor (?:dm|inbox|mensaje directo)\b"), "mándanos DM"),
-    (re.compile(r"(?i)\bguarda(?:lo|la)?\b(?: (?:este|esta|para))?"), "guárdalo"),
+    (re.compile(r"(?i)\bgu[aá]rda(?:lo|la|los|las)?\b(?: (?:este|esta|para))?"), "guárdalo"),
     (re.compile(r"(?i)\bcomp[aá]rte(?:lo|la)\b|\bcomparte (?:este|esta)\b"), "compártelo"),
     (re.compile(r"(?i)\bs[ií]gue(?:me|nos)\b"), "síguenos"),
     (re.compile(r"(?i)\b(?:link|enlace|liga) (?:en (?:la |nuestra |mi )?bio|en el perfil)\b"), "link en bio"),
