@@ -211,6 +211,17 @@ Acepta encabezados en español (`cuenta seguidores mediana vistas gancho`).
 - Todos los scripts cuentan bien palabras con acentos y ñ (antes "Tláhuac"
   contaba como dos palabras) y aceptan hashtags con acento.
 
+## Pruebas
+
+`tests/` trae un set de 1000 casos sintéticos en español y un corredor sin
+dependencias:
+
+```bash
+python3 tests/correr.py
+```
+
+Detalle y límites en [`tests/README.md`](tests/README.md).
+
 ## La letra chica, que es la parte honesta
 
 **Estas skills no publican en Instagram.** Existe una API oficial de
